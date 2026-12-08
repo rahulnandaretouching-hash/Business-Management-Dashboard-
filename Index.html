@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business Management Dashboard 2026 — Live Google Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0f1226;--side:#12162e;--panel:#161a36;--panel2:#1d2247;--text:#fff;--muted:#8b93b5;--line:rgba(255,255,255,.07);--p1:#c86df0;--t1:#1ee8d4;--t2:#3b8fe8;--pink:#e83fc9;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(circle at 4% 0,#3d2c66 0,transparent 32%),radial-gradient(circle at 100% 100%,#1d3a55 0,transparent 30%);background-attachment:fixed;color:var(--text);font:14px Roboto,system-ui,"Segoe UI",Arial,sans-serif}
+.app{display:grid;grid-template-columns:232px 1fr;max-width:1520px;margin:18px auto;border-radius:30px;overflow:hidden;background:#0d1024;border:1px solid var(--line)}
+.side{background:var(--side);padding:28px 20px;display:flex;flex-direction:column;gap:6px}
+.side h2{margin:0 0 2px;font-size:19px}.side .sub{color:var(--muted);font-size:12px;margin-bottom:22px}
+.side a{color:var(--text);text-decoration:none;padding:11px 12px;border-radius:10px;font-size:13px;display:block;opacity:.8}
+.side a.on{background:linear-gradient(90deg,#4a3a82,#2a2a5c);opacity:1;border-left:3px solid var(--p1)}
+.side a:hover{opacity:1;background:var(--panel2)}
+.side .lbl{color:var(--p1);font-size:12px;font-weight:700;letter-spacing:.06em;margin:18px 0 4px 12px}
+.pbox{margin-top:auto;padding-top:26px}.pbox small{color:var(--muted)}.pbox b{display:block;font-size:22px;margin:4px 0 12px}
+.btn{display:block;text-align:center;padding:10px;border-radius:20px;background:linear-gradient(90deg,#c86df0,#6b8cf0);color:#fff!important;font-weight:700;opacity:1!important;border:none;cursor:pointer;font:inherit;width:100%}
+.main{padding:26px 28px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.head h1{margin:0;font-size:22px}.head p{margin:4px 0 0;color:var(--muted)}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select{background:var(--panel2);color:var(--text);border:1px solid rgba(200,109,240,.5);border-radius:12px;padding:10px 14px;font:inherit;min-width:170px}
+.sync-btn{background:var(--panel2);color:var(--text);border:1px solid rgba(30,232,212,.45);border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.2s}
+.sync-btn:hover{background:#262d5c;border-color:var(--t1)}
+.sync-btn.spinning svg{animation:spin 1s linear infinite}
+@keyframes spin{100%{transform:rotate(360deg)}}
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-size:12px;background:rgba(30,232,212,.12);color:var(--t1);border:1px solid rgba(30,232,212,.25)}
+.status-pill.err{background:rgba(232,63,201,.15);color:#ff7fe0;border-color:rgba(232,63,201,.3)}
+.status-pill.warn{background:rgba(255,193,7,.15);color:#ffd54f;border-color:rgba(255,193,7,.3)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.grid{display:grid;grid-template-columns:3fr 1fr;gap:18px}
+.left,.right{display:grid;gap:18px;align-content:start;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.card{grid-column:span 2;border-radius:18px;padding:18px 22px;min-height:124px;position:relative;overflow:hidden}
+.card:after{content:"";position:absolute;right:-30px;bottom:-40px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.12)}
+.c1{background:linear-gradient(135deg,#d070f2,#8a5cf0)}.c3{background:linear-gradient(135deg,#f06bb8,#a45cf0)}.c4{background:linear-gradient(135deg,#ffb347,#f0647a)}.c5{background:linear-gradient(135deg,#34d399,#1ea8d4)}.c6{background:linear-gradient(135deg,#4f8cff,#6b5cf0)}.c2{background:linear-gradient(135deg,#1ee8d4,#3b8fe8)}
+.card small{opacity:.9;font-size:13px}.card b{display:block;font-size:34px;margin:8px 0 2px}.card span{font-size:12px;opacity:.9}
+.minis{display:contents}
+.mini{grid-column:span 2;display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:18px;padding:12px 14px;border:1px solid var(--line)}
+.mini>div:nth-child(2){flex:1;min-width:0}.mini small{color:var(--muted);display:block}.mini b{font-size:16px}
+.ico{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;flex:none}
+.chip{padding:4px 9px;border-radius:8px;font-size:12px;font-weight:700;white-space:nowrap}
+.panel{background:var(--panel);border-radius:18px;padding:18px 20px;border:1px solid var(--line);min-width:0}
+.panel h3{margin:0 0 12px;font-size:14px}
+.ch{position:relative;height:270px}.ch.tall{height:400px}.ch.sm{height:200px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dwrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.dbox{position:relative;width:180px;height:180px;flex:none}
+.dc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}.dc small{color:var(--muted)}.dc b{font-size:17px}
+.leg{flex:1;min-width:120px;display:grid;gap:10px}.leg div{display:flex;align-items:center;gap:8px;font-size:12px}.leg i{width:11px;height:11px;border-radius:50%;flex:none}.leg b{margin-left:auto}
+.row{margin-bottom:11px}.rt{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;gap:8px}.rt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:7px;border-radius:6px;background:var(--panel2)}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#c86df0,#1ee8d4)}
+.muted{color:var(--muted)}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:460px}
+th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:500;text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right}
+tr.cl{cursor:pointer}tr.cl:hover,tr.act{background:var(--panel2)}
+.ok{background:rgba(30,232,212,.15);color:#1ee8d4}.gd{background:rgba(59,143,232,.2);color:#6ab4ff}.ls{background:rgba(232,63,201,.18);color:#ff7fe0}.wr{background:rgba(255,255,255,.08);color:#d8dcf0}
+.sc{max-height:380px;overflow-y:auto}.note{color:var(--muted);font-size:12px;margin-top:16px;text-align:center}
+.modal-bg{position:fixed;inset:0;background:rgba(7,9,20,.82);backdrop-filter:blur(6px);display:none;place-items:center;z-index:999;padding:16px}
+.modal-bg.open{display:grid}
+.modal{background:var(--panel);border:1px solid rgba(200,109,240,.4);border-radius:22px;max-width:540px;width:100%;padding:24px 26px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.modal h2{margin:0 0 6px;font-size:19px}.modal p{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.5}
+.modal label{display:block;font-size:12px;color:var(--t1);font-weight:700;margin-bottom:6px}
+.modal input{width:100%;background:var(--panel2);border:1px solid rgba(255,255,255,.15);color:#fff;padding:11px 13px;border-radius:10px;font:inherit;margin-bottom:14px}
+.modal input:focus{outline:none;border-color:var(--p1)}
+.modal-steps{background:var(--side);padding:14px 16px;border-radius:12px;font-size:12.5px;color:#cbd2f0;line-height:1.6;margin-bottom:16px}
+.modal-steps ol{margin:6px 0 0;padding-left:18px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end}
+.btn-sec{background:var(--panel2);color:#fff;border:1px solid var(--line);padding:10px 16px;border-radius:12px;cursor:pointer;font:inherit}
+@media(max-width:1000px){.app{grid-template-columns:1fr;border-radius:20px;margin:10px}.side{flex-direction:row;flex-wrap:wrap;align-items:center;padding:16px}.side .sub{display:none}.side h2{width:100%}.side .lbl,.pbox{display:none}.grid{grid-template-columns:1fr}.main{padding:18px}}
+@media(max-width:620px){.cards,.two{grid-template-columns:1fr}.card,.mini{grid-column:1/-1}}
+</style></head><body>
+
+<div class="modal-bg" id="cfgModal">
+  <div class="modal">
+    <h2>Connect Your Google Sheet</h2>
+    <p>Paste your Google Sheet link or Sheet ID below so this dashboard updates automatically whenever you edit your sheet.</p>
+    <div class="modal-steps">
+      <b>Quick 2-Step Setup in Google Sheets:</b>
+      <ol>
+        <li>Open your Google Sheet and click <b>Share</b> (top right) &rarr; set General Access to <b>Anyone with the link (Viewer)</b> <i>(or File &rarr; Share &rarr; Publish to web)</i>.</li>
+        <li>Copy the Google Sheet URL from your browser address bar and paste it below:</li>
+      </ol>
+    </div>
+    <label for="sheetInput">Google Sheet URL or Sheet ID</label>
+    <input type="text" id="sheetInput" placeholder="https://docs.google.com/spreadsheets/d/1ABCxyz.../edit">
+    <label for="tabInput">Sheet Tab Name (default: Monthly Reports)</label>
+    <input type="text" id="tabInput" value="Monthly Reports" placeholder="Monthly Reports">
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeCfg()">Cancel</button>
+      <button class="btn" style="width:auto;padding:10px 20px" onclick="saveCfg()">Save & Sync Live</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+<aside class="side">
+ <h2>Business Dashboard</h2><div class="sub">Retouching Studio · 2026</div>
+ <div class="lbl">REPORT</div>
+ <a class="on" href="#ov" data-v="1">Overview</a><a href="#data" data-v="2">Detailed Data</a>
+ <div class="lbl">DATA SOURCE</div>
+ <a href="javascript:void(0)" onclick="openCfg()">⚙️ Google Sheet Settings</a>
+ <div class="pbox"><small>Total Pending (all months)</small><b id="sp">-</b><a class="btn" href="#data">View pending</a></div>
+</aside>
+<main class="main" id="ov">
+ <div class="head">
+   <div>
+     <h1 id="h1">Business Management Dashboard</h1>
+     <p>Viewing: <b id="view">All Months</b> · Yearly summary 2026</p>
+   </div>
+   <div class="controls">
+     <div class="status-pill warn" id="syncStatus" title="Click Link Sheet to connect your Google Sheet"><span class="dot"></span><span id="syncText">Connecting...</span></div>
+     <button class="sync-btn" id="refreshBtn" onclick="fetchSheetData(true)" title="Refresh data now">
+       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+       Sync
+     </button>
+     <button class="sync-btn" onclick="openCfg()" title="Configure Google Sheet Link">⚙️ Link Sheet</button>
+     <a class="btn" id="nv" href="#data" style="width:auto;padding:10px 18px"></a>
+     <select id="sel" aria-label="Select month"></select>
+   </div>
+ </div>
+ <div class="grid" id="v1">
+  <div class="left">
+   <div class="cards">
+    <div class="card c1"><small>Total Income</small><b id="k1">-</b><span id="k1s"></span></div>
+    <div class="card c2"><small>Net Profit</small><b id="k2">-</b><span id="k2s"></span></div>
+    <div class="minis">
+     <div class="card c3"><small>Total Expenses</small><b id="k3">-</b><span id="k3c"></span></div><div class="card c6"><small>Daily Expense</small><b id="k6">-</b><span id="k6c"></span></div>
+     <div class="card c4"><small>Pending Payments</small><b id="k4">-</b><span id="k4c"></span></div>
+     <div class="card c5"><small>Profit Margin</small><b id="k5">-</b><span id="k5c"></span></div>
+    </div>
+   </div>
+   <div class="panel"><h3>Income vs Expenses</h3><div class="ch"><canvas id="lc"></canvas></div></div>
+   <div class="two">
+    <div class="panel" style="grid-column:1/-1"><h3>Expense Breakdown</h3><div class="dwrap"><div class="dbox"><canvas id="dc"></canvas><div class="dc"><small>Total</small><b id="dct">-</b></div></div><div class="leg" id="leg"></div></div></div>
+   </div>
+  </div>
+  <div class="right">
+   <div class="panel"><h3>Net Profit (after daily expense)</h3><div class="ch sm"><canvas id="ac"></canvas></div></div>
+   <div class="panel"><h3>Profit by Month</h3><div class="ch tall"><canvas id="bc"></canvas></div></div>
+   <div class="panel"><h3>Pending Payments by Month</h3><div class="ch sm"><canvas id="pc"></canvas></div></div>
+  </div>
+ </div>
+ <div id="v2" style="display:none"><div class="panel" id="pd" style="margin-bottom:18px"><h3>Top Pending Clients</h3><div id="cl"></div></div><div class="two">
+  <div class="panel" id="tb"><h3>Monthly Report (click a row to filter)</h3><div class="tw"><table><thead><tr><th>Month</th><th class="n">Income</th><th class="n">Expense</th><th class="n">Profit</th><th class="n">Margin</th><th>Status</th></tr></thead><tbody id="mt"></tbody></table></div></div>
+  <div class="panel"><h3>All Pending Jobs (largest first)</h3><div class="tw sc"><table><thead><tr><th>Date</th><th>Client</th><th>Job</th><th class="n">Balance</th></tr></thead><tbody id="pj"></tbody></table></div></div>
+ </div>
+ <div class="panel" id="dtb" style="margin-top:18px"><h3>Detailed Data (click a row to filter)</h3><div class="tw"><table style="min-width:860px"><thead><tr><th>Month</th><th class="n">Income</th><th class="n">Salary</th><th class="n">Office</th><th class="n">Total Exp</th><th class="n">Profit</th><th class="n">Daily Exp</th><th class="n">Net Profit</th><th class="n">Margin</th><th class="n">Pending</th></tr></thead><tbody id="dt"></tbody></table></div></div>
+ </div>
+ <div class="note" id="footerNote">Status rule: Excellent = profit ₹6,00,000 or more, Good = above 0, Loss = otherwise. Auto-syncs every 30s from Google Sheets.</div>
+</main></div>
+
+<script>
+// =========================================================================
+// CONFIGURATION: Paste your Google Sheet URL or ID inside the quotes below
+// =========================================================================
+const DEFAULT_SHEET_URL = ""; // <-- Optional: Paste your Google Sheet URL here
+const DEFAULT_SHEET_TAB = "Monthly Reports";
+const AUTO_REFRESH_SECONDS = 30; // Automatically checks Google Sheet every 30s
+// =========================================================================
+
+// Fallback snapshot data (latest values from Monthly Reports)
+const FALLBACK_DATA = {
+  "months": [
+    {"name": "January", "income": 1086950, "salary": 145200, "office": 80445, "exp": 225645, "profit": 861305, "daily": 187023},
+    {"name": "February", "income": 1321500, "salary": 184100, "office": 92984, "exp": 277084, "profit": 1044416, "daily": 65258},
+    {"name": "March", "income": 791200, "salary": 170450, "office": 81120, "exp": 251570, "profit": 539630, "daily": 160817},
+    {"name": "April", "income": 1048593, "salary": 201950, "office": 93978, "exp": 295928, "profit": 752665, "daily": 68436},
+    {"name": "May", "income": 1029300, "salary": 201050, "office": 79980, "exp": 281030, "profit": 748270, "daily": 70320},
+    {"name": "June", "income": 2149600, "salary": 218200, "office": 79370, "exp": 297570, "profit": 1852030, "daily": 96052},
+    {"name": "July", "income": 700000, "salary": 216200, "office": 119800, "exp": 336000, "profit": 364000, "daily": 84489},
+    {"name": "August", "income": 1030700, "salary": 253100, "office": 82570, "exp": 335670, "profit": 695030, "daily": 113153},
+    {"name": "September", "income": 1340900, "salary": 252700, "office": 216534, "exp": 469234, "profit": 871666, "daily": 103044},
+    {"name": "October", "income": 1049400, "salary": 242250, "office": 390129, "exp": 632379, "profit": 417021, "daily": 101446},
+    {"name": "November", "income": 881500, "salary": 241000, "office": 155650, "exp": 396650, "profit": 484850, "daily": 117694},
+    {"name": "December", "income": 0, "salary": 241500, "office": 73000, "exp": 314500, "profit": -314500, "daily": 0}
+  ],
+  "pending": []
+};
+
+let D = JSON.parse(JSON.stringify(FALLBACK_DATA));
+let sheetReportedTotalPending = null;
+let sel = -1;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const short = n => {const a=Math.abs(n),s=n<0?'-':'';return a>=1e7?s+'₹'+(a/1e7).toFixed(2)+' Cr':a>=1e5?s+'₹'+(a/1e5).toFixed(2)+' L':s+'₹'+Math.round(a).toLocaleString('en-IN')};
+const inr = n => '₹'+Math.round(n).toLocaleString('en-IN');
+const st = p => p>=600000?['Excellent','ok']:p>0?['Good','gd']:['Loss','ls'];
+
+Chart.defaults.color='#8b93b5';
+Chart.defaults.font.family='Roboto,system-ui,sans-serif';
+Chart.defaults.borderColor='rgba(255,255,255,.06)';
+const gr=(c,a,b)=>{const r=c.chart.chartArea;if(!r)return a;const g=c.chart.ctx.createLinearGradient(0,r.top,0,r.bottom);g.addColorStop(0,a);g.addColorStop(1,b);return g};
+const tip={backgroundColor:'#c86df0',titleColor:'#fff',bodyColor:'#fff',padding:10,callbacks:{label:c=>(c.dataset.label||c.label)+': '+short(c.parsed.y??c.parsed)}};
+const yt={callback:v=>short(v).replace('₹','')};
+const base={responsive:true,maintainAspectRatio:false};
+
+const lc=new Chart($('lc'),{type:'line',data:{labels:[],datasets:[
+  {label:'Income',data:[],borderColor:'#6ec6ff',borderWidth:2,tension:.4,fill:true,backgroundColor:c=>gr(c,'rgba(110,198,255,.25)','rgba(110,198,255,0)'),pointRadius:3,pointBackgroundColor:'#6ec6ff'},
+  {label:'Expenses',data:[],borderColor:'#c86df0',borderWidth:2,borderDash:[2,4],tension:.4,pointRadius:3,pointBackgroundColor:'#c86df0'}
+]},options:{...base,interaction:{mode:'index',intersect:false},plugins:{legend:{align:'end',labels:{usePointStyle:true,boxWidth:8}},tooltip:tip},scales:{y:{ticks:yt},x:{grid:{display:false}}}}});
+
+const ac=new Chart($('ac'),{type:'line',data:{labels:[],datasets:[
+  {label:'Net profit',data:[],borderColor:'#6b8cf0',borderWidth:2,tension:.4,fill:true,backgroundColor:c=>gr(c,'rgba(139,92,240,.55)','rgba(59,143,232,.03)'),pointRadius:0}
+]},options:{...base,plugins:{legend:{display:false},tooltip:tip},scales:{y:{ticks:yt},x:{grid:{display:false}}}}});
+
+const bc=new Chart($('bc'),{type:'bar',data:{labels:[],datasets:[
+  {label:'Profit',data:[],borderRadius:6,backgroundColor:c=>{const i=c.dataIndex;if(!D.months[i])return'#1ee8d4';if(sel>=0&&i!==sel)return'rgba(139,147,181,.28)';return D.months[i].profit<0?'#e83fc9':gr(c,'#1ee8d4','#7b61e8')}}
+]},options:{...base,plugins:{legend:{display:false},tooltip:tip},scales:{y:{ticks:yt},x:{grid:{display:false}}}}});
+
+const dc=new Chart($('dc'),{type:'doughnut',data:{labels:['Salary','Office','Daily'],datasets:[{data:[0,0,0],backgroundColor:['#3b8fe8','#1ee8d4','#c86df0'],borderWidth:0}]},options:{...base,cutout:'72%',plugins:{legend:{display:false},tooltip:{...tip,callbacks:{label:c=>c.label+': '+short(c.parsed)}}}}});
+
+const pc=new Chart($('pc'),{type:'bar',data:{labels:[],datasets:[
+  {label:'Pending',data:[],borderRadius:6,backgroundColor:c=>sel>=0&&c.dataIndex!==sel?'rgba(139,147,181,.28)':gr(c,'#c86df0','#6b4bd8')}
+]},options:{...base,plugins:{legend:{display:false},tooltip:tip},scales:{y:{ticks:yt},x:{grid:{display:false}}}}});
+
+$('sel').onchange = e => { sel = +e.target.value; render(); };
+
+function populateDropdown() {
+  const prev = sel;
+  $('sel').innerHTML = '<option value="-1">All Months</option>' + D.months.map((m,i)=>`<option value="${i}">${esc(m.name)}</option>`).join('');
+  if (prev >= D.months.length) sel = -1;
+  $('sel').value = sel;
+}
+
+function render(){
+  const M = D.months, P = D.pending;
+  if (!M || !M.length) return;
+  const lab = M.map(m => m.name.slice(0,3));
+  const pm = M.map((_,i) => P.filter(p => p.m===i).reduce((a,p) => a+p.amt, 0));
+
+  lc.data.labels = lab;
+  lc.data.datasets[0].data = M.map(m => m.income);
+  lc.data.datasets[1].data = M.map(m => m.exp);
+
+  ac.data.labels = lab;
+  ac.data.datasets[0].data = M.map(m => m.profit - m.daily);
+
+  bc.data.labels = lab;
+  bc.data.datasets[0].data = M.map(m => m.profit);
+
+  pc.data.labels = lab;
+  pc.data.datasets[0].data = pm;
+
+  // Use dynamic sum of individual pending jobs (or sheet's TOTAL PENDING cell if available & matching)
+  const calcAllPending = P.reduce((a,p)=>a+p.amt,0);
+  const allPendingTotal = (sheetReportedTotalPending !== null && calcAllPending === 0) ? sheetReportedTotalPending : calcAllPending;
+  $('sp').textContent = short(allPendingTotal);
+
+  const ix = sel<0 ? M.map((_,i)=>i) : [sel];
+  const S = k => ix.reduce((a,i)=>a+(M[i][k]||0),0);
+  const inc=S('income'), sal=S('salary'), off=S('office'), exp=S('exp'), pr=S('profit'), dl=S('daily');
+  const pend = P.filter(p => sel<0 || p.m===sel);
+  const pt = (sel<0 && sheetReportedTotalPending !== null) ? sheetReportedTotalPending : pend.reduce((a,p)=>a+p.amt,0);
+  const nm = sel<0 ? 'All Months' : M[sel].name;
+  $('view').textContent = nm;
+
+  $('k1').textContent = short(inc); $('k1s').textContent = inr(inc);
+  $('k2').textContent = short(pr);  $('k2s').textContent = 'Margin '+(inc?(pr/inc*100).toFixed(1)+'%':'-')+' · After daily exp '+short(pr-dl);
+  $('k3').textContent = short(exp); $('k3c').textContent = 'Salary '+short(sal)+' · Office '+short(off);
+  $('k4').textContent = short(pt);  $('k4c').textContent = pend.length+' jobs not received ('+inr(pt)+')';
+  $('k5').textContent = inc?(pr/inc*100).toFixed(1)+'%':'-'; $('k5c').textContent = 'Profit ÷ Income';
+  $('k6').textContent = short(dl);  $('k6c').textContent = 'Net after daily exp '+short(pr-dl);
+
+  [lc,ac].forEach(c=>c.data.datasets.forEach(d=>d.pointRadius=M.map((_,i)=>i===sel?7:(c===ac?0:3))));
+  lc.update(); ac.update(); bc.update(); pc.update();
+
+  dc.data.datasets[0].data = [sal,off,dl]; dc.update();
+  $('dct').textContent = short(sal+off+dl);
+
+  const cols=['#3b8fe8','#1ee8d4','#c86df0'];
+  $('leg').innerHTML = [['Salary',sal],['Office',off],['Daily expense',dl]].map((r,i)=>`<div><i style="background:${cols[i]}"></i>${r[0]}<b>${short(r[1])}</b></div>`).join('');
+
+  const cm={};
+  pend.forEach(p=>{const o=cm[p.client]||(cm[p.client]={a:0,n:0});o.a+=p.amt;o.n++});
+  const cl=Object.entries(cm).sort((a,b)=>b[1].a-a[1].a).slice(0,8), mx=cl.length?cl[0][1].a:1;
+  $('cl').innerHTML = cl.length ? cl.map(([n,v])=>`<div class="row"><div class="rt"><span>${esc(n)} · ${v.n} job${v.n>1?'s':''}</span><b>${short(v.a)}</b></div><div class="bar"><i style="width:${v.a/mx*100}%"></i></div></div>`).join('') : '<p class="muted">No pending payments for this month 🎉</p>';
+
+  $('pj').innerHTML = pend.slice().sort((a,b)=>b.amt-a.amt).map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.client)}</td><td>${esc(p.job)}</td><td class="n">${inr(p.amt)}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">Nothing pending</td></tr>';
+
+  $('mt').innerHTML = M.map((m,i)=>{
+    const s=st(m.profit);
+    return `<tr class="cl${i===sel?' act':''}" data-i="${i}"><td>${esc(m.name)}</td><td class="n">${short(m.income)}</td><td class="n">${short(m.exp)}</td><td class="n">${short(m.profit)}</td><td class="n">${m.income?(m.profit/m.income*100).toFixed(0)+'%':'-'}</td><td><span class="chip ${s[1]}">${s[0]}</span></td></tr>`;
+  }).join('') + (()=>{
+    const t=k=>M.reduce((a,m)=>a+(m[k]||0),0), ti=t('income'), tp=t('profit');
+    return `<tr><td><b>Total</b></td><td class="n"><b>${short(ti)}</b></td><td class="n"><b>${short(t('exp'))}</b></td><td class="n"><b>${short(tp)}</b></td><td class="n"><b>${ti?(tp/ti*100).toFixed(0)+'%':'-'}</b></td><td></td></tr>`;
+  })();
+
+  const mm = M.map((m,i)=>({n:m.name,i,inc:m.income,sal:m.salary,off:m.office,ex:m.exp,pr:m.profit,dl:m.daily,pd:pm[i]}));
+  const tt = mm.reduce((a,o)=>{['inc','sal','off','ex','pr','dl','pd'].forEach(k=>a[k]=(a[k]||0)+o[k]);return a},{n:'Total',i:-9});
+  $('dt').innerHTML = mm.concat([tt]).map(o=>{
+    const b=o.i===-9, f=v=>b?'<b>'+v+'</b>':v;
+    return `<tr class="${b?'':'cl'}${o.i===sel?' act':''}" data-i="${o.i}"><td>${f(esc(o.n))}</td>${[o.inc,o.sal,o.off,o.ex,o.pr,o.dl,o.pr-o.dl].map(v=>'<td class="n">'+f(inr(v))+'</td>').join('')}<td class="n">${f(o.inc?(o.pr/o.inc*100).toFixed(0)+'%':'-')}</td><td class="n">${f(inr(o.pd))}</td></tr>`;
+  }).join('');
+
+  document.querySelectorAll('tr.cl').forEach(r => r.onclick = () => {
+    sel = sel===+r.dataset.i ? -1 : +r.dataset.i;
+    $('sel').value = sel;
+    render();
+  });
+}
+
+function route(){
+  const v = location.hash==='#data' ? 2 : 1;
+  $('v1').style.display = v===1 ? '' : 'none';
+  $('v2').style.display = v===2 ? '' : 'none';
+  document.querySelectorAll('.side a[data-v]').forEach(a => a.classList.toggle('on', +a.dataset.v===v));
+  $('h1').textContent = v===1 ? 'Business Management Dashboard' : 'Detailed Data';
+  $('nv').textContent = v===1 ? 'Detailed Data →' : '← Back to Overview';
+  $('nv').href = v===1 ? '#data' : '#ov';
+  window.scrollTo(0,0);
+  if (v===1) [lc,ac,bc,pc,dc].forEach(c => c.resize());
+}
+addEventListener('hashchange', route);
+
+// =========================================================================
+// LIVE GOOGLE SHEETS CONNECTOR — DYNAMICALLY HANDLES SHIFTING FORMULA ROWS
+// =========================================================================
+function extractSheetId(input) {
+  if (!input) return "";
+  const m = input.trim().match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  if (m) return m[1];
+  if (/^[a-zA-Z0-9-_]{20,}$/.test(input.trim())) return input.trim();
+  return "";
+}
+
+function getSavedConfig() {
+  const url = localStorage.getItem('bmd2_sheet_url') || DEFAULT_SHEET_URL;
+  const tab = localStorage.getItem('bmd2_sheet_tab') || DEFAULT_SHEET_TAB;
+  return { url, tab, id: extractSheetId(url) };
+}
+
+function openCfg() {
+  const cfg = getSavedConfig();
+  $('sheetInput').value = cfg.url;
+  $('tabInput').value = cfg.tab;
+  $('cfgModal').classList.add('open');
+}
+
+function closeCfg() {
+  $('cfgModal').classList.remove('open');
+}
+
+function saveCfg() {
+  const url = $('sheetInput').value.trim();
+  const tab = $('tabInput').value.trim() || 'Monthly Reports';
+  if (!extractSheetId(url)) {
+    alert('Please paste a valid Google Sheet URL (e.g., https://docs.google.com/spreadsheets/d/...)');
+    return;
+  }
+  localStorage.setItem('bmd2_sheet_url', url);
+  localStorage.setItem('bmd2_sheet_tab', tab);
+  closeCfg();
+  fetchSheetData(true);
+}
+
+function setStatus(type, msg) {
+  const pill = $('syncStatus');
+  pill.className = 'status-pill' + (type ? ' ' + type : '');
+  $('syncText').textContent = msg;
+}
+
+const MONTH_MAP = {
+  jan:0, january:0, feb:1, february:1, mar:2, march:2, apr:3, april:3,
+  may:4, jun:5, june:5, jul:6, july:6, aug:7, august:7, sep:8, sept:8, september:8,
+  oct:9, october:9, nov:10, november:10, dec:11, december:11
+};
+
+function num(v) {
+  if (typeof v === 'number') return isNaN(v) ? 0 : v;
+  if (!v) return 0;
+  const cleaned = String(v).replace(/[^0-9.-]/g, '');
+  return parseFloat(cleaned) || 0;
+}
+
+function cellVal(row, idx) {
+  if (!row || !row.c || !row.c[idx]) return null;
+  const c = row.c[idx];
+  return (c.v !== null && c.v !== undefined) ? c.v : (c.f || null);
+}
+
+function cellFormatted(row, idx) {
+  if (!row || !row.c || !row.c[idx]) return '';
+  const c = row.c[idx];
+  if (c.f) return String(c.f);
+  if (c.v === null || c.v === undefined) return '';
+  if (typeof c.v === 'string' && c.v.startsWith('Date(')) {
+    const parts = c.v.slice(5, -1).split(',').map(Number);
+    if (parts.length >= 3) {
+      const dd = String(parts[2]).padStart(2,'0');
+      const mm = String(parts[1]+1).padStart(2,'0');
+      return `${dd}/${mm}`;
+    }
+  }
+  return String(c.v);
+}
+
+function parseGvizResponse(resp) {
+  if (!resp || resp.status !== 'ok' || !resp.table) {
+    throw new Error('Could not read sheet. Ensure Share access is "Anyone with the link".');
+  }
+  const rows = resp.table.rows || [];
+  let headerIdx = -1;
+  let pendStartCol = -1;
+
+  // Locate header row containing 'Month' in col 0 and 'MONTH' in pending tracker
+  for (let r = 0; r < Math.min(rows.length, 10); r++) {
+    const c0 = String(cellVal(rows[r], 0) || '').trim().toLowerCase();
+    if (c0 === 'month') {
+      headerIdx = r;
+      const colsCount = rows[r].c ? rows[r].c.length : 0;
+      for (let c = 7; c < colsCount; c++) {
+        const h = String(cellVal(rows[r], c) || '').trim().toUpperCase();
+        if (h === 'MONTH') { pendStartCol = c; break; }
+      }
+      break;
+    }
+  }
+
+  let dataStartRow = headerIdx >= 0 ? headerIdx + 1 : 0;
+  if (headerIdx === -1 && resp.table.cols) {
+    const col0Label = String(resp.table.cols[0]?.label || '').toLowerCase();
+    if (col0Label.includes('month')) {
+      dataStartRow = 0;
+      for (let c = 7; c < resp.table.cols.length; c++) {
+        if (String(resp.table.cols[c]?.label || '').toUpperCase().includes('MONTH')) {
+          pendStartCol = c;
+          break;
+        }
+      }
+    }
+  }
+
+  // Fallback if header wasn't matched (Col K is index 10)
+  if (pendStartCol < 0) pendStartCol = 10;
+
+  // 1. Parse Monthly Summary Table (Cols A:G)
+  const months = [];
+  for (let r = dataStartRow; r < rows.length; r++) {
+    const mName = String(cellVal(rows[r], 0) || '').trim();
+    const mKey = mName.toLowerCase();
+    if (mKey in MONTH_MAP && months.length < 12) {
+      const income = num(cellVal(rows[r], 1));
+      const salary = num(cellVal(rows[r], 2));
+      const office = num(cellVal(rows[r], 3));
+      const exp = cellVal(rows[r], 4) !== null ? num(cellVal(rows[r], 4)) : (salary + office);
+      const profit = cellVal(rows[r], 5) !== null ? num(cellVal(rows[r], 5)) : (income - exp);
+      const daily = num(cellVal(rows[r], 6));
+      months.push({ name: mName, income, salary, office, exp, profit, daily });
+    }
+  }
+
+  // 2. Parse Dynamic Pending Payment Tracker (Cols K:P) — handles any row shift automatically!
+  const pending = [];
+  let detectedFormulaTotal = null;
+
+  for (let r = dataStartRow; r < rows.length; r++) {
+    const pMonthRaw = String(cellVal(rows[r], pendStartCol) || '').trim();
+    const pDateRaw = cellFormatted(rows[r], pendStartCol + 1).trim();
+    const pClient = String(cellVal(rows[r], pendStartCol + 2) || '').trim();
+    const pJob = String(cellVal(rows[r], pendStartCol + 3) || '').trim();
+    const pStatus = String(cellVal(rows[r], pendStartCol + 4) || '').trim();
+    const pStatusLower = pStatus.toLowerCase();
+    const pBal = num(cellVal(rows[r], pendStartCol + 5));
+
+    // Check if this row is the shifting "TOTAL PENDING" footer row produced by your VSTACK formula
+    const rowText = [pMonthRaw, pDateRaw, pClient, pJob, pStatusLower].join(' ').toLowerCase();
+    if (rowText.includes('total pending') || pStatusLower === 'total pending') {
+      detectedFormulaTotal = pBal;
+      break; // Stop reading pending rows once the formula's TOTAL PENDING row is reached
+    }
+
+    // Only include valid "Not Received" jobs
+    if (pStatusLower === 'received' || pStatusLower === 'paid') continue;
+    if (!pClient && !pJob && !pMonthRaw) continue;
+    if (pBal <= 0) continue;
+
+    let mIdx = -1;
+    const mk = pMonthRaw.toLowerCase();
+    if (mk in MONTH_MAP) {
+      mIdx = MONTH_MAP[mk];
+    } else if (pDateRaw.includes('/')) {
+      const parts = pDateRaw.split('/');
+      if (parts.length >= 2) mIdx = (parseInt(parts[1], 10) || 1) - 1;
+    }
+
+    let shortDate = pDateRaw;
+    if (shortDate.split('/').length === 3) {
+      const pts = shortDate.split('/');
+      shortDate = `${pts[0].padStart(2,'0')}/${pts[1].padStart(2,'0')}`;
+    }
+
+    pending.push({ m: mIdx, date: shortDate, client: pClient, job: pJob, amt: pBal });
+  }
+
+  sheetReportedTotalPending = detectedFormulaTotal;
+
+  if (months.length === 0) {
+    throw new Error('No monthly rows found in "' + getSavedConfig().tab + '" tab.');
+  }
+  return { months, pending };
+}
+
+function fetchSheetData(manual = false) {
+  const cfg = getSavedConfig();
+  if (!cfg.id) {
+    setStatus('warn', 'Not linked (click Link Sheet)');
+    $('footerNote').textContent = 'Click "Link Sheet" at the top right to connect your live Google Sheet.';
+    populateDropdown();
+    render();
+    return;
+  }
+
+  const btn = $('refreshBtn');
+  btn.classList.add('spinning');
+  if (manual) setStatus('warn', 'Syncing...');
+
+  const oldScript = document.getElementById('gviz-jsonp');
+  if (oldScript) oldScript.remove();
+
+  const cbName = 'gvizCb_' + Date.now();
+  const timeout = setTimeout(() => {
+    delete window[cbName];
+    btn.classList.remove('spinning');
+    setStatus('err', 'Sync timeout — check Sheet permissions');
+  }, 12000);
+
+  window[cbName] = function(response) {
+    clearTimeout(timeout);
+    delete window[cbName];
+    btn.classList.remove('spinning');
+    try {
+      D = parseGvizResponse(response);
+      populateDropdown();
+      render();
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      setStatus('', 'Live · Synced ' + now);
+      $('footerNote').textContent = `Connected to Google Sheet (${cfg.tab}) · Auto-updates every ${AUTO_REFRESH_SECONDS}s · Last synced ${now}`;
+    } catch (err) {
+      setStatus('err', err.message);
+    }
+  };
+
+  // Query entire Monthly Reports sheet (no fixed row limit) so shifting TOTAL PENDING row is always captured
+  const url = `https://docs.google.com/spreadsheets/d/${cfg.id}/gviz/tq?tqx=responseHandler:${cbName}&sheet=${encodeURIComponent(cfg.tab)}&_=${Date.now()}`;
+  const script = document.createElement('script');
+  script.id = 'gviz-jsonp';
+  script.src = url;
+  script.onerror = function() {
+    clearTimeout(timeout);
+    delete window[cbName];
+    btn.classList.remove('spinning');
+    setStatus('err', 'Connection failed — set Sheet Share to "Anyone with link"');
+  };
+  document.body.appendChild(script);
+}
+
+// Initial setup + auto-sync
+populateDropdown();
+render();
+route();
+fetchSheetData(false);
+setInterval(() => fetchSheetData(false), AUTO_REFRESH_SECONDS * 1000);
+</script></body></html>
